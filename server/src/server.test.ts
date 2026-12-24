@@ -3,7 +3,8 @@ import { createApp } from './app';
 import { ExtractionFailed, extractQuote, resetBreaker } from './router';
 import type { Env } from './env';
 
-const env: Env = { UPSTAGE_API_KEY: 'u', GEMINI_API_KEY: 'g' };
+const KEY = { 'x-access-key': 'test-key' };
+const env: Env = { ACCESS_KEY: 'test-key', UPSTAGE_API_KEY: 'u', GEMINI_API_KEY: 'g' };
 const file = () => new File(['x'], 'q.pdf', { type: 'application/pdf' });
 const ocrText = '견적서 담당 010-1234-5678 농협 301-1234-5678-91\n책 2 15300 30600';
 const good = { vat_mode: 'exempt', items: [{ item_name: '책', quantity: 2, unit_price: 15300, line_amount: 30600 }] };
@@ -83,7 +84,7 @@ describe('API', () => {
   const upload = (f: File = file()) => {
     const fd = new FormData();
     fd.append('file', f);
-    return app.request('/api/extract', { method: 'POST', body: fd });
+    return app.request('/api/extract', { method: 'POST', body: fd, headers: KEY });
   };
 
   it('로그인 없이 지원하지 않는 형식 415, 정상 처리 200', async () => {
@@ -94,13 +95,13 @@ describe('API', () => {
     expect((await r.json() as { items: unknown[] }).items).toHaveLength(1);
   });
   it('파일 없으면 400', async () => {
-    const r = await app.request('/api/extract', { method: 'POST', body: new FormData() });
+    const r = await app.request('/api/extract', { method: 'POST', body: new FormData(), headers: KEY });
     expect(r.status).toBe(400);
   });
   it('분당 요청 수 제한', async () => {
     const limited = createApp(() => ({ ...env, RATE_LIMIT_PER_MIN: '2' }));
     mockFetch((u) => (u.includes('document-digitization') ? ocrRes() : solarRes()));
-    const send = () => { const fd = new FormData(); fd.append('file', file()); return limited.request('/api/extract', { method: 'POST', body: fd }); };
+    const send = () => { const fd = new FormData(); fd.append('file', file()); return limited.request('/api/extract', { method: 'POST', body: fd, headers: KEY }); };
     expect((await send()).status).toBe(200);
     expect((await send()).status).toBe(200);
     expect((await send()).status).toBe(429);
@@ -108,7 +109,7 @@ describe('API', () => {
   it('일일 상한 초과 시 수동 입력 안내', async () => {
     const capped = createApp(() => ({ ...env, DAILY_CALL_LIMIT: '1' }));
     mockFetch((u) => (u.includes('document-digitization') ? ocrRes() : solarRes()));
-    const send = () => { const fd = new FormData(); fd.append('file', file()); return capped.request('/api/extract', { method: 'POST', body: fd }); };
+    const send = () => { const fd = new FormData(); fd.append('file', file()); return capped.request('/api/extract', { method: 'POST', body: fd, headers: KEY }); };
     expect((await send()).status).toBe(200);
     const r = await send();
     expect(r.status).toBe(429);

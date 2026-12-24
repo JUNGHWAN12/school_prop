@@ -5,7 +5,8 @@ import { kstDay, Limiter, QuotaCounter, takeQuota, type LimiterNamespace } from 
 import { resetBreaker } from './router';
 
 const ORIGIN = 'https://junghwan12.github.io';
-const baseEnv: Env = { UPSTAGE_API_KEY: 'u', GEMINI_API_KEY: 'g', ALLOWED_ORIGIN: ORIGIN };
+const KEY = 'test-key';
+const baseEnv: Env = { ACCESS_KEY: KEY, UPSTAGE_API_KEY: 'u', GEMINI_API_KEY: 'g', ALLOWED_ORIGIN: ORIGIN };
 
 const ocrRes = () => new Response(JSON.stringify({ content: { text: '합계금액 : 일금 만 원 ₩10,000\n책 1 10,000 10,000' } }));
 const solarRes = () => new Response(JSON.stringify({ choices: [{ message: { content: JSON.stringify({ vat_mode: 'included', items: [{ item_name: '책', quantity: 1, unit_price: 10000, line_amount: 10000 }] }) } }] }));
@@ -21,7 +22,7 @@ const mockAi = (turnstile?: (body: URLSearchParams) => Response) =>
 const send = (app: ReturnType<typeof createApp>, headers: Record<string, string> = { origin: ORIGIN }, file: File = new File(['x'], 'q.pdf', { type: 'application/pdf' })) => {
   const fd = new FormData();
   fd.append('file', file);
-  return app.request('/api/extract', { method: 'POST', body: fd, headers });
+  return app.request('/api/extract', { method: 'POST', body: fd, headers: { 'x-access-key': KEY, ...headers } });
 };
 
 beforeEach(() => { fetchCalls = []; resetBreaker(); });
@@ -60,7 +61,7 @@ describe('1단계: Origin 검사 · 킬 스위치 · 파일 크기', () => {
   it('Content-Length가 한도를 크게 넘으면 본문을 읽기 전에 거부', async () => {
     mockAi();
     const app = createApp(() => ({ ...baseEnv, MAX_FILE_MB: '1' }));
-    const r = await app.request('/api/extract', { method: 'POST', body: 'x', headers: { origin: ORIGIN, 'content-length': String(50 * 1024 * 1024) } });
+    const r = await app.request('/api/extract', { method: 'POST', body: 'x', headers: { origin: ORIGIN, 'x-access-key': KEY, 'content-length': String(50 * 1024 * 1024) } });
     expect(r.status).toBe(413);
   });
   it('CORS: 허용 헤더에 X-Turnstile-Token 포함', async () => {
