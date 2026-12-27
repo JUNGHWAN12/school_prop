@@ -3,6 +3,8 @@ import type { LimiterNamespace } from './quota';
 export interface Env {
   /** 허용할 웹 출처(쉼표 구분). 예: https://junghwan12.github.io */
   ALLOWED_ORIGIN?: string;
+  /** 학교 공용 접속 키(시크릿, 필수). 없으면 모든 분석을 차단 */
+  ACCESS_KEY?: string;
   UPSTAGE_API_KEY?: string;
   GEMINI_API_KEY?: string;
   PRIMARY_PROVIDER?: string;

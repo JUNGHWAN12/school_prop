@@ -5,6 +5,10 @@
 export class SlidingLimiter {
   private hits = new Map<string, number[]>();
   constructor(private max: number, private windowMs: number) {}
+  /** 기록하지 않고 한도에 도달했는지만 확인 */
+  isFull(key: string, now = Date.now()): boolean {
+    return (this.hits.get(key) ?? []).filter((t) => now - t < this.windowMs).length >= this.max;
+  }
   allow(key: string, now = Date.now()): boolean {
     const arr = (this.hits.get(key) ?? []).filter((t) => now - t < this.windowMs);
     if (arr.length >= this.max) { this.hits.set(key, arr); return false; }

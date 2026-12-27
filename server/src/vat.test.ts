@@ -64,7 +64,7 @@ describe('finalizeExtraction 우선순위', () => {
 
 describe('API: vat_mode 필드', () => {
   const ORIGIN = 'https://junghwan12.github.io';
-  const env: Env = { UPSTAGE_API_KEY: 'u', GEMINI_API_KEY: 'g', ALLOWED_ORIGIN: ORIGIN };
+  const env: Env = { ACCESS_KEY: 'test-key', UPSTAGE_API_KEY: 'u', GEMINI_API_KEY: 'g', ALLOWED_ORIGIN: ORIGIN };
   let solarBodies: string[];
   beforeEach(() => { solarBodies = []; resetBreaker(); });
   afterEach(() => vi.unstubAllGlobals());
@@ -78,7 +78,7 @@ describe('API: vat_mode 필드', () => {
     const fd = new FormData();
     fd.append('file', new File(['x'], 'q.pdf', { type: 'application/pdf' }));
     if (vatField !== undefined) fd.append('vat_mode', vatField);
-    const r = await createApp(() => env).request('/api/extract', { method: 'POST', body: fd, headers: { origin: ORIGIN } });
+    const r = await createApp(() => env).request('/api/extract', { method: 'POST', body: fd, headers: { origin: ORIGIN, 'x-access-key': 'test-key' } });
     return (await r.json()) as { items: { unitPrice: number }[]; vatMode: string; vatSource: string };
   };
 
