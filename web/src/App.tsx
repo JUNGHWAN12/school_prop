@@ -4,18 +4,14 @@ import { ItemGrid } from './components/ItemGrid';
 import { NoticePanel } from './components/NoticePanel';
 import { TemplatePanel } from './components/TemplatePanel';
 import { UploadPanel } from './components/UploadPanel';
-import { clearAccessKey } from './lib/accessKey';
 import { useStore } from './store/useStore';
 
 export function App() {
   const accessKey = useStore((s) => s.accessKey);
   if (!accessKey) return <AccessGate />;
 
-  // 공용 PC에 견적서 내용이 남지 않도록 키를 지우고 페이지를 새로 연다
-  const leave = () => {
-    clearAccessKey();
-    window.location.reload();
-  };
+  // 페이지를 새로 열면 메모리의 키와 견적서 내용이 모두 사라진다
+  const leave = () => window.location.reload();
 
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900">

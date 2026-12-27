@@ -1,5 +1,4 @@
 import { create } from 'zustand';
-import { clearAccessKey, loadAccessKey, saveAccessKey } from '../lib/accessKey';
 import { ApiError, checkAccess, extract } from '../lib/api';
 import { defaultParams, type TemplateParams } from '../lib/templates';
 import { loadVatChoice, saveVatChoice, type VatChoice, type VatSource } from '../lib/vat';
@@ -9,7 +8,7 @@ let seq = 0;
 export const newItem = (p: Partial<Item> = {}): Item => ({ id: `i${++seq}`, itemName: '', spec: '', unit: '개', quantity: 1, unitPrice: 0, ...p });
 
 interface State {
-  /** 공용 접속 키. 비어 있으면 키 입력 화면을 보여준다 */
+  /** 공용 접속 키. 메모리에만 두고 저장하지 않는다(새로 열면 다시 입력). 비어 있으면 키 입력 화면을 보여준다 */
   accessKey: string;
   accessNotice: string | null;
   enter(key: string): Promise<void>;
@@ -37,12 +36,11 @@ interface State {
 }
 
 export const useStore = create<State>((set, get) => ({
-  accessKey: loadAccessKey(),
+  accessKey: '',
   accessNotice: null,
   async enter(input) {
     const accessKey = input.trim();
     await checkAccess(accessKey);
-    saveAccessKey(accessKey);
     set({ accessKey, accessNotice: null, error: null, errorDetail: null });
   },
   file: null,
@@ -79,7 +77,6 @@ export const useStore = create<State>((set, get) => ({
     } catch (e) {
       // 키가 바뀐 경우: 키 입력 화면으로 돌아간다(작업 중이던 품목·품의문은 유지)
       if (e instanceof ApiError && e.code === 'ACCESS_DENIED') {
-        clearAccessKey();
         set({ accessKey: '', accessNotice: '접속 키가 변경되었습니다. 새 키를 입력하면 작업 중이던 내용으로 돌아갑니다.', status: 'idle' });
         return;
       }

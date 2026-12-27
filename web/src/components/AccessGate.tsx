@@ -31,6 +31,7 @@ export function AccessGate() {
         <label className="block text-sm text-slate-600">
           학교에서 안내받은 접속 키를 입력하세요.
           <input
+            // 사이트는 키를 저장하지 않지만, 원하는 사람은 브라우저의 비밀번호 저장 기능을 쓸 수 있다
             type="password"
             autoFocus
             autoComplete="current-password"
@@ -43,7 +44,7 @@ export function AccessGate() {
         <button disabled={busy || !key.trim()} className="w-full rounded bg-blue-600 py-2 text-white disabled:opacity-50">
           {busy ? '확인 중…' : '들어가기'}
         </button>
-        <p className="text-xs text-slate-500">키는 이 브라우저에 저장됩니다. 공용 PC에서는 사용 후 &lsquo;나가기&rsquo;를 눌러 주세요.</p>
+        <p className="text-xs text-slate-500">사이트를 새로 열 때마다 키를 다시 확인합니다. 공용 PC에서는 브라우저의 비밀번호 저장을 사용하지 마세요.</p>
       </form>
     </div>
   );
